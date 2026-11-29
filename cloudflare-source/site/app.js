@@ -524,6 +524,8 @@ init();
 
 // Pull to refresh the catalog at the top of the page. Never intercept a dialog or form.
 function installPullToRefresh(){
+  // In ordinary browser tabs, leave refresh and rubber-band behavior to the browser.
+  if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)return;
   const hint=document.getElementById('pull-refresh');
   if(!hint)return;
   const label=hint.querySelector('span'),threshold=90;
@@ -557,20 +559,21 @@ function installPullToRefresh(){
       if(dy<12||dy<dx*1.3)return;
       gesture.active=true;
     }
-    if(event.cancelable)event.preventDefault();
+    // Observe the pull without preventing the native rubber-band motion.
     gesture.ready=dy>=threshold;
     hint.hidden=dy<12;
     hint.classList.toggle('ready',gesture.ready);
     label.textContent=gesture.ready?'Release to refresh':'Pull to refresh';
     hint.style.setProperty('--pull-distance',Math.min(60,Math.max(0,dy*.55))+'px');
-  },{passive:false});
+  },{passive:true});
   document.addEventListener('touchend',event=>{
     if(!gesture||reloading)return;
     const ended=Array.from(event.changedTouches).some(t=>t.identifier===gesture.id);
     if(!ended||event.touches.length||!gesture.ready||modalOpen()||!atTop()){reset();return;}
     gesture=null;reloading=true;hint.hidden=false;hint.classList.add('refreshing');
     label.textContent='Refreshing…';
-    requestAnimationFrame(()=>requestAnimationFrame(()=>location.reload()));
+    // Let the native spring settle before replacing the page.
+    setTimeout(()=>{if(!modalOpen())location.reload();else{reloading=false;reset();}},260);
   },{passive:true});
   document.addEventListener('touchcancel',()=>{if(!reloading)reset();},{passive:true});
   window.addEventListener('pageshow',()=>{reloading=false;reset();});
