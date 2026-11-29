@@ -151,3 +151,16 @@ html[data-theme="dark"] #editor-mode-stripe{background:color-mix(in srgb,var(--a
 
 /* Keep the root canvas and browser status-area tint consistent with the selected appearance. */
 html,body{background-color:var(--bg)}
+
+/* Illustrated iOS Home Screen guide. */
+#welcome-help[hidden],#home-guide-actions[hidden]{display:none!important}
+.welcome-panel #welcome-help{background:transparent;color:var(--text);border:1px solid var(--line);margin:0 0 10px;font-size:14px;min-height:44px}
+#home-guide-dialog{width:min(560px,calc(100% - 28px));max-height:calc(100dvh - 32px);color:var(--text);overflow:auto}
+.home-guide-panel{padding:clamp(18px,4vw,28px)}.home-guide-panel>h1{font:26px var(--serif);margin:10px 0 16px}
+.home-guide-panel #home-guide-image{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;margin:0 0 16px;background:#f7f5f0}
+.home-guide-panel .home-guide-note{font:14px/1.5 var(--sans);color:var(--muted);margin:0 0 16px}
+.home-guide-panel button,.home-guide-panel a{font:600 14px var(--sans);cursor:pointer;min-height:44px;padding:12px;border-radius:5px;text-align:center;text-decoration:none}
+.home-guide-panel #home-guide-back{background:none;color:var(--accent);border:0;padding-left:0;text-align:left}
+.home-guide-panel #home-guide-done{width:100%;background:var(--text);color:var(--bg);border:1px solid var(--text)}
+#home-guide-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#home-guide-actions button,#home-guide-actions a{background:var(--surface);color:var(--text);border:1px solid var(--line)}#home-guide-status{grid-column:1/-1;color:var(--muted);font:13px/1.4 var(--sans);margin:0}#home-guide-status:empty{display:none}
+#dev-list .shareable-guides{margin:20px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#dev-list .shareable-guides p{font:14px/1.5 var(--sans);color:var(--muted);margin:6px 0 12px}#dev-list .guide-admin-actions{display:flex;flex-wrap:wrap;gap:8px}#dev-list .guide-admin-actions button{flex:1;background:var(--surface);color:var(--text);border-color:var(--line)}

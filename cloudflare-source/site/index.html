@@ -14,7 +14,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129-status-theme">
+  <link rel="stylesheet" href="styles.css?v=20261129-home-guide">
 </head>
 <body>
   <div class="site-header-stack">
@@ -139,11 +139,22 @@
       <p id="welcome-intro">Save your cookbook for easy access.</p>
       <a id="welcome-safari" hidden href="#"> <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg> Open in Safari</a>
       <ol id="welcome-steps"></ol>
+      <button id="welcome-help" type="button" hidden>Need more help?</button>
       <button id="welcome-done" type="button">Done</button>
       <p class="welcome-note">You can keep using your old shortcut, too.</p>
     </article>
   </dialog>
+  <dialog id="home-guide-dialog" aria-labelledby="home-guide-title">
+    <article class="add-panel home-guide-panel">
+      <button type="button" id="home-guide-back" class="home-guide-back">‹ Back</button>
+      <h1 id="home-guide-title">Save to Home Screen</h1>
+      <img id="home-guide-image" width="1122" height="1402" alt="Illustrated iPhone instructions: tap the three dots in Safari, tap Share, tap Add to Home Screen, and tap Add.">
+      <p class="home-guide-note">If Add to Home Screen is hidden, tap View More in the Share menu first. Leave Open as Web App switched on, if shown. On older iOS versions, use Safari’s Share button directly.</p>
+      <div id="home-guide-actions" hidden><button type="button" id="home-guide-share">Share image</button><a href="/home-screen-guide.png?v=20261129" download="Cookbook Home Screen Guide.png">Save image</a><p id="home-guide-status" role="status"></p></div>
+      <button type="button" id="home-guide-done">Done</button>
+    </article>
+  </dialog>
   <footer><span>From Kathy’s collection.</span><button type="button" id="save-cookbook">Save cookbook to your device</button><a href="https://hyperlimn.github.io/Spencer.Family.Cookbook/?backup=1">Backup edition</a><span id="collection-stats"></span></footer>
-    <script src="app.js?v=20261129-resilience" defer></script>
+    <script src="app.js?v=20261129-home-guide" defer></script>
 </body>
 </html>

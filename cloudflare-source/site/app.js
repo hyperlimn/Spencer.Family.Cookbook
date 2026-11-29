@@ -288,7 +288,7 @@ function appendStorageSettings(admin){
 async function renderDevList(){const box=ui.devList;ui.devDialog.classList.add('key-entry');box.replaceChildren();try{syncEditorMode((await api('session')).user);ui.devDialog.querySelector('h1').textContent=currentUser?(currentUser.role==='admin'?'Administrator tools':'Editor tools'):'Editor access';if(!currentUser){const f=document.createElement('form');f.className='editor-login-form';const input=document.createElement('input');input.type='password';input.placeholder='enter key';input.setAttribute('aria-label','Enter key');input.enterKeyHint='go';input.autocomplete='current-password';input.required=true;f.append(input);const b=document.createElement('button');b.type='submit';b.textContent='Unlock';f.append(b);f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;try{await api('login',{key:input.value});input.value='';await renderDevList()}catch(e){alert(e.message);b.disabled=false;}};box.append(f);return;}
   ui.devDialog.classList.remove('key-entry');latestChange=null;refreshUndo();const heading=document.createElement('p');heading.textContent='You are in editor mode. You can add or change recipes directly.';box.append(heading);const tools=document.createElement('div');tools.className='editor-main-actions';box.append(tools);addButton(tools,'Exit editor mode',async()=>{await api('logout',{});syncEditorMode(null);await renderDevList()});const reviewButton=addButton(tools,'Review pending changes',openReviewPanel);reviewButton.id='open-pending-reviews';updateReviewLink();api('pending-count').then(result=>{if(tools.isConnected&&currentUser){setPendingCount(result.count);updateReviewLink();}}).catch(()=>{});
   renderUndo();
-  if(currentUser.role==='admin'){const admin=document.createElement('details');admin.className='admin-tools';const summary=document.createElement('summary');summary.textContent='Admin tools';admin.append(summary);const explanation=document.createElement('p');explanation.textContent='Choose which features are available, manage editor access, and save a spare copy of the recipes.';admin.append(explanation);box.append(admin);const h=document.createElement('h2');h.textContent='Give someone editor access';admin.append(h);const keyHelp=document.createElement('p');keyHelp.textContent='Choose a name and a private key with at least 4 characters. Longer keys are safer. Share the key only with that person.';admin.append(keyHelp);const f=document.createElement('form');f.className='editor-key-form';const label=document.createElement('input');label.placeholder='Editor name';label.required=true;const key=document.createElement('input');key.placeholder='Custom key (4+ characters)';key.type='password';key.minLength=4;key.required=true;key.autocomplete='new-password';const b=document.createElement('button');b.type='submit';b.textContent='Create editor key';f.append(label,key,b);f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;try{await api('keys',{label:label.value,key:key.value});key.value='';await renderDevList()}catch(e){alert(e.message);b.disabled=false}};admin.append(f);const keyList=document.createElement('div');admin.append(keyList);api('keys').then(keys=>{if(!keyList.isConnected)return;for(const k of keys)if(k.role==='editor'){const row=document.createElement('div');row.className='contribution-row';row.append(document.createTextNode(k.label+(k.active?' · Active':' · Revoked')));if(k.active)addButton(row,'Remove access',async()=>{if(confirm('Remove this person’s editor access?')){await api('keys',{id:k.id});await renderDevList()}});keyList.append(row);}}).catch(()=>{keyList.textContent='Existing editor keys could not be loaded. Reopen the panel to try again.';});appendStorageSettings(admin);const bh=document.createElement('h2');bh.textContent='Save a copy';admin.append(bh);const backupHelp=document.createElement('p');backupHelp.textContent='A backup is a spare copy of the recipe data. You can download one or save an extra copy online.';admin.append(backupHelp);const link=document.createElement('a');link.href='/api/backup';link.textContent='Download recipe backup';admin.append(link);addButton(admin,'Save backup online',async()=>{const b=await api('backup',{});showSubmissionToast('Backup saved: '+b.day)});}
+  if(currentUser.role==='admin'){const admin=document.createElement('details');admin.className='admin-tools';const summary=document.createElement('summary');summary.textContent='Admin tools';admin.append(summary);const explanation=document.createElement('p');explanation.textContent='Choose which features are available, manage editor access, and save a spare copy of the recipes.';admin.append(explanation);box.append(admin);const h=document.createElement('h2');h.textContent='Give someone editor access';admin.append(h);const keyHelp=document.createElement('p');keyHelp.textContent='Choose a name and a private key with at least 4 characters. Longer keys are safer. Share the key only with that person.';admin.append(keyHelp);const f=document.createElement('form');f.className='editor-key-form';const label=document.createElement('input');label.placeholder='Editor name';label.required=true;const key=document.createElement('input');key.placeholder='Custom key (4+ characters)';key.type='password';key.minLength=4;key.required=true;key.autocomplete='new-password';const b=document.createElement('button');b.type='submit';b.textContent='Create editor key';f.append(label,key,b);f.onsubmit=async ev=>{ev.preventDefault();b.disabled=true;try{await api('keys',{label:label.value,key:key.value});key.value='';await renderDevList()}catch(e){alert(e.message);b.disabled=false}};admin.append(f);const keyList=document.createElement('div');admin.append(keyList);api('keys').then(keys=>{if(!keyList.isConnected)return;for(const k of keys)if(k.role==='editor'){const row=document.createElement('div');row.className='contribution-row';row.append(document.createTextNode(k.label+(k.active?' · Active':' · Revoked')));if(k.active)addButton(row,'Remove access',async()=>{if(confirm('Remove this person’s editor access?')){await api('keys',{id:k.id});await renderDevList()}});keyList.append(row);}}).catch(()=>{keyList.textContent='Existing editor keys could not be loaded. Reopen the panel to try again.';});appendStorageSettings(admin);appendShareableGuides(admin);const bh=document.createElement('h2');bh.textContent='Save a copy';admin.append(bh);const backupHelp=document.createElement('p');backupHelp.textContent='A backup is a spare copy of the recipe data. You can download one or save an extra copy online.';admin.append(backupHelp);const link=document.createElement('a');link.href='/api/backup';link.textContent='Download recipe backup';admin.append(link);addButton(admin,'Save backup online',async()=>{const b=await api('backup',{});showSubmissionToast('Backup saved: '+b.day)});}
 showPanelScrollHint(ui.devDialog);
 }catch(e){box.textContent=e.message;}}
 function openDevMenu(){if(!ui.devDialog.open)ui.devDialog.showModal();renderDevList();}
@@ -363,6 +363,40 @@ function trySafariHandoff(){
   safariHandoffDone=true;
   try{location.href=safariCookbookURL();}catch{}
 }
+const homeGuideURL='/home-screen-guide.png?v=20261129';
+let homeGuideFile=null,homeGuideLoading=null,homeGuideAdmin=false;
+function prepareHomeGuide(){
+  if(homeGuideFile)return Promise.resolve(homeGuideFile);
+  if(homeGuideLoading)return homeGuideLoading;
+  homeGuideLoading=fetch(homeGuideURL).then(r=>{if(!r.ok)throw Error('Guide unavailable');return r.blob()}).then(blob=>{if(blob.type!=='image/png')throw Error('Invalid guide image');homeGuideFile=new File([blob],'Cookbook Home Screen Guide.png',{type:'image/png'});return homeGuideFile;}).catch(()=>null).finally(()=>{homeGuideLoading=null;});
+  return homeGuideLoading;
+}
+function openHomeGuide(admin=false){
+  const d=document.querySelector('#home-guide-dialog'),img=document.querySelector('#home-guide-image');
+  homeGuideAdmin=admin;document.querySelector('#home-guide-actions').hidden=!admin;
+  document.querySelector('#home-guide-status').textContent='';
+  if(!img.getAttribute('src'))img.src=homeGuideURL;
+  if(!d.open)d.showModal();d.scrollTop=0;
+  if(admin)prepareHomeGuide();
+}
+async function shareHomeGuide(){
+  if(!homeGuideFile){openHomeGuide(true);const file=await prepareHomeGuide();document.querySelector('#home-guide-status').textContent=file?'Image ready. Tap Share image again.':'Use Save image or touch and hold the guide to share.';return;}
+  try{if(navigator.share&&navigator.canShare?.({files:[homeGuideFile]})){await navigator.share({files:[homeGuideFile],title:'Save Cookbook to Home Screen'});return;}}catch(e){if(e.name==='AbortError')return;}
+  openHomeGuide(true);document.querySelector('#home-guide-status').textContent='Use Save image or touch and hold the guide to share.';
+}
+function appendShareableGuides(admin){
+  const section=document.createElement('section');section.className='shareable-guides';
+  const h=document.createElement('h2');h.textContent='Shareable guides';section.append(h);
+  const title=document.createElement('strong');title.textContent='Save Cookbook to Home Screen';section.append(title);
+  const p=document.createElement('p');p.textContent='Send the illustrated iPhone instructions to family members.';section.append(p);
+  const actions=document.createElement('div');actions.className='guide-admin-actions';
+  addButton(actions,'View image',()=>openHomeGuide(true));addButton(actions,'Share image',shareHomeGuide);section.append(actions);admin.append(section);
+  admin.addEventListener('toggle',()=>{if(admin.open)prepareHomeGuide()});if(admin.open)prepareHomeGuide();
+}
+document.querySelector('#welcome-help').addEventListener('click',()=>openHomeGuide(false));
+for(const id of ['home-guide-back','home-guide-done'])document.querySelector('#'+id).addEventListener('click',()=>document.querySelector('#home-guide-dialog').close());
+document.querySelector('#home-guide-share').addEventListener('click',shareHomeGuide);
+document.querySelector('#home-guide-dialog').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 function showWelcome(){
   const d=document.querySelector('#welcome-dialog'),steps=document.querySelector('#welcome-steps'),intro=document.querySelector('#welcome-intro');
   const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -371,7 +405,7 @@ function showWelcome(){
   const needsSafari=ios&&!standalone&&!isLikelySafari();
   const safariLink=document.querySelector('#welcome-safari'),done=document.querySelector('#welcome-done');
   safariLink.hidden=!needsSafari;safariLink.href=needsSafari?safariCookbookURL():'#';
-  steps.hidden=needsSafari;done.textContent=needsSafari?'Not now':'Done';
+  steps.hidden=needsSafari;document.querySelector('#welcome-help').hidden=!ios||standalone||needsSafari;done.textContent=needsSafari?'Not now':'Done';
   done.classList.toggle('welcome-secondary',needsSafari);
   const icons={
     share:'<path d="M12 15V2m-4 4 4-4 4 4M8 8H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2h-3"/>',
@@ -384,7 +418,7 @@ function showWelcome(){
   const osMatch=navigator.userAgent.match(/(?:iPhone OS|CPU OS) (\d+)[_.]/);
   const olderIOS=osMatch&&Number(osMatch[1])<26;
   icons.more='<circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/>';
-  const instructions=standalone?[['You’re all set!']]:ios?[...(olderIOS?[]:[['In Safari, tap the three dots ','more',' if shown.']]),['Tap Share ','share','.'],['Scroll down and tap Add to Home Screen.'],['Tap Add.']]:android?[['Tap the browser menu ','menu','.'],['Tap Add to Home screen or Install app.'],['Tap Add.']]:[['Open your bookmarks menu ','star','.'],['Add Family Cookbook.']];
+  const instructions=standalone?[['You’re all set!']]:ios?[...(olderIOS?[]:[['In Safari, tap the three dots ','more',' if shown.']]),['Tap Share ','share','.'],['Scroll down and tap Add to Home Screen (under View More if needed).'],['Tap Add.']]:android?[['Tap the browser menu ','menu','.'],['Tap Add to Home screen or Install app.'],['Tap Add.']]:[['Open your bookmarks menu ','star','.'],['Add Family Cookbook.']];
   steps.replaceChildren(...instructions.map(([before,icon,after])=>{const li=document.createElement('li');li.append(document.createTextNode(before));if(icon){const graphic=document.createElement('span');graphic.className='welcome-inline-icon';graphic.setAttribute('aria-hidden','true');graphic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+icons[icon]+'</svg>';li.append(graphic,document.createTextNode(after||''));}return li;}));
   if(!d.open){d.showModal();showPanelScrollHint(d);}
 }
