@@ -94,14 +94,15 @@ document.querySelector("#recipe-form").addEventListener("submit",event=>{event.p
 ui.dialog.addEventListener("click",event=>{if(event.target===ui.dialog)closeRecipe()});
 document.addEventListener("keydown",event=>{if(event.key==="/"&&!/input|textarea|select/i.test(event.target.tagName)){event.preventDefault();ui.search.focus()}});
 
+function validateCatalog(data){if(!data||!Array.isArray(data.recipes)||!data.recipes.length||!Array.isArray(data.contributors))throw Error("Invalid recipe catalog");const slugs=new Set();for(const recipe of data.recipes){if(!recipe||typeof recipe.slug!=="string"||!/^[a-z0-9][a-z0-9-]*$/.test(recipe.slug)||slugs.has(recipe.slug)||typeof recipe.title!=="string"||!recipe.title.trim()||typeof recipe.category!=="string"||!(recipe.contributor==null||typeof recipe.contributor==="string")||!["ingredients","directions"].every(k=>Array.isArray(recipe[k])&&recipe[k].every(x=>typeof x==="string")))throw Error("Invalid recipe record");slugs.add(recipe.slug);}const contributors=[...new Set(data.recipes.map(r=>r.contributor).filter(Boolean))].sort();if(data.contributors.some(x=>typeof x!=="string")||JSON.stringify([...data.contributors].sort())!==JSON.stringify(contributors))throw Error("Invalid contributor index");return data;}
+async function readBackupCatalog(fetcher=fetch){for(const path of ["data/live-recipes.json","data/recipes.json"]){try{const response=await fetcher(path,{cache:"no-store"});if(!response.ok)throw Error("Catalog "+response.status);return validateCatalog(await response.json());}catch(error){}}throw Error("No usable catalog available");}
 async function init(){
   setAppearance();document.querySelector("#update-link").href=updatedCookbookURL();checkUpdatedCookbook();
   try{
-    let response=await fetch("data/live-recipes.json",{cache:"no-store"});if(!response.ok)response=await fetch("data/recipes.json",{cache:"no-store"});if(!response.ok)throw new Error(`Catalog ${response.status}`);
-    const data=await response.json();state.recipes=data.recipes.map(recipe=>({...recipe,searchText:normalize([recipe.title,recipe.contributor,recipe.category,...recipe.ingredients,...recipe.directions].join(" "))}));
+    const data=await readBackupCatalog();state.recipes=data.recipes.map(recipe=>({...recipe,searchText:normalize([recipe.title,recipe.contributor,recipe.category,...recipe.ingredients,...recipe.directions].join(" "))}));
     document.querySelector("#collection-stats").textContent=`${state.recipes.length} recipes · ${data.contributors.length} contributors`;
     if(data.synced_at){const date=new Date(data.synced_at);document.querySelector("#collection-stats").textContent+=` · Backup: ${date.toLocaleDateString()}`;}
-    renderFilters();render();const slug=decodeURIComponent(location.hash.slice(1));if(slug)openRecipe(state.recipes.find(recipe=>recipe.slug===slug));
+    renderFilters();render();let slug="";try{slug=decodeURIComponent(location.hash.slice(1));}catch{}const aliases={"bread-pudding-127":"bread-pudding","creme-de-menthe-brownies-117":"creme-de-menthe-brownies","stromboli-245":"stromboli"};if(slug)openRecipe(state.recipes.find(recipe=>recipe.slug===(Object.hasOwn(aliases,slug)?aliases[slug]:slug)));
   }catch(error){ui.count.textContent="Unavailable";ui.grid.innerHTML=`<p class="load-error">The recipe catalog could not be loaded. Please refresh the page.</p>`;console.error(error)}
 }
 init();

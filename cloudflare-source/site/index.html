@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-face="minimal" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f5f0">
+  <title>Spencer Family Cookbook</title>
+  <link rel="apple-touch-icon" href="/cookbook-icon.png?v=20261129-charcoal">
+  <link rel="icon" href="/cookbook-icon.png?v=20261129-charcoal">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Cookbook">
+  <meta name="description" content="The searchable Spencer family recipe collection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=20261129-status-theme">
+</head>
+<body>
+  <div class="site-header-stack">
+  <header class="site-header">
+    <a class="brand" href="#" aria-label="Spencer Family Cookbook home">
+      <span class="brand-mark" id="dev-trigger" aria-hidden="true">S</span>
+      <span><strong>Spencer</strong><small>Family Cookbook</small></span>
+    </a>
+    <nav class="primary-nav" aria-label="Cookbook links">
+      <button id="surprise" type="button">Surprise me</button>
+      <a href="cookbook-reading-order.pdf" target="_blank" rel="noopener">Original book</a>
+      <button id="add-recipe" type="button">Add recipe</button><button id="editor-access" type="button" class="editor-access-button"><span class="editor-access-label">Editor access</span><span class="editor-badge" hidden></span></button>
+      <button id="mobile-menu-button" class="menu-button" type="button" aria-label="Open browse menu" aria-haspopup="dialog"><span></span><span></span><span></span></button>
+    </nav>
+  </header>
+  <button id="editor-mode-stripe" type="button" aria-haspopup="dialog" hidden><span id="editor-mode-status" role="status" aria-live="polite">Editor mode</span></button>
+  </div>
+
+  <main>
+    <section class="tools" aria-label="Search and appearance">
+      <form class="search" id="search-form" role="search">
+        <span aria-hidden="true">⌕</span>
+        <label class="sr-only" for="search-input">Search recipes</label>
+        <input id="search-input" type="search" placeholder="Search recipes, ingredients, or contributors" autocomplete="off">
+        <button id="clear-search" type="button" aria-label="Clear search" hidden>Clear</button>
+        <kbd>/</kbd>
+      </form>
+      <div class="appearance">
+        <label>Theme
+          <select id="face-select" aria-label="Choose site theme">
+            <option value="minimal">1</option>
+            <option value="classic">2</option>
+            <option value="playful">3</option>
+            <option value="elegant">4</option>
+            <option value="readable">High readability</option>
+          </select>
+        </label>
+        <label class="check"><input id="dark-mode" type="checkbox"> Dark mode</label>
+      </div>
+    </section>
+
+    <section class="catalog" aria-label="Recipe catalog">
+      <aside class="sidebar">
+        <div class="sidebar-heading"><span>Browse</span><button id="clear-filters" type="button">Reset</button></div>
+        <div id="categories" class="filters"></div>
+        <details>
+          <summary>Contributors</summary>
+          <div id="contributors" class="filters contributor-list"></div>
+        </details>
+        <details id="recent-additions" class="recent" open hidden>
+          <summary>Recent additions</summary>
+          <div id="recent-list"></div>
+        </details>
+      </aside>
+
+      <section class="results">
+        <header class="results-heading">
+          <div><h1 id="result-title">All recipes</h1><p id="result-context">The complete family collection</p></div>
+          <div class="result-meta"><span id="count" aria-live="polite">Loading…</span><button id="mobile-surprise" type="button">Surprise me</button><button id="mobile-clear-filters" type="button" hidden>Reset filters</button></div>
+        </header>
+        <div id="recipe-grid" class="recipe-grid" aria-live="polite"></div>
+        <div id="empty" class="empty" hidden><span aria-hidden="true">✽</span><h2>No recipes found</h2><p>Try another word or reset your filters.</p></div>
+      </section>
+    </section>
+  </main>
+
+  <dialog id="recipe-dialog"><article id="recipe-detail"></article></dialog>
+  <dialog id="add-dialog">
+    <article class="add-panel">
+      <button type="button" class="close" id="close-add" aria-label="Close form">×</button>
+      <span class="detail-category">Family collection</span>
+      <h1>Add a recipe</h1>
+        <p id="form-intro">Fill in what you know. The recipe will be prepared for the family editor to review and add to the archive.</p>
+      <form id="recipe-form">
+        <div class="form-grid">
+          <label>Recipe name<input name="title" required autocomplete="off"></label>
+          <label>Contributor<input name="contributor" autocomplete="name"></label>
+          <label>Category<select name="category" required><option value="">Choose…</option><option>Appetizers</option><option>Beverages</option><option>Breakfast</option><option>Desserts</option><option>Main Courses</option><option>Miscellaneous</option><option>Side Dishes</option><option>Slow Cooker</option><option>Soups</option></select></label>
+          <label>Submitted by (optional)<input name="submitted_by"></label><label>Yield or servings<input name="yield" placeholder="Optional"></label>
+        </div>
+        <label>Ingredients <small>One ingredient per line</small><textarea name="ingredients" required rows="7" placeholder="2 cups flour&#10;1 teaspoon salt"></textarea></label>
+        <label>Directions<textarea name="directions" required rows="7" placeholder="Describe the steps in order…"></textarea></label>
+        <label>Family note <small>Optional</small><textarea name="notes" rows="3" placeholder="Who made it, when it was served, or why it matters…"></textarea></label>
+        <div id="recipe-photo-options" hidden><label>Recipe photo <small>Optional; resized automatically</small><input id="photo-input" type="file" accept="image/*" disabled></label><div id="existing-photo" hidden><img id="photo-preview" alt="Current recipe photo"><label><input type="checkbox" id="remove-photo" disabled> Remove photo</label></div></div><div class="form-actions"><span id="form-status" aria-live="polite">Submit when your recipe is ready.</span><button type="submit">Send recipe</button></div>
+      </form>
+    </article>
+  </dialog>
+  <dialog id="dev-dialog" class="key-entry">
+    <article class="dev-panel">
+      <button type="button" class="close" id="close-dev" aria-label="Close editor panel">×</button>
+      
+      <span class="editor-only-label editor-panel-label">Editor only</span>
+      <h1>Editor access</h1>
+      
+      <div id="dev-list" class="dev-list"></div>
+    </article>
+  </dialog>
+  <dialog id="review-dialog" aria-labelledby="review-heading">
+    <article class="dev-panel review-panel">
+      <button type="button" class="close" id="close-review" aria-label="Close pending changes">×</button>
+      <span class="editor-only-label">Editor only</span>
+      <h1 id="review-heading">Pending changes</h1>
+      <p id="review-intro">Open a request to see what was sent. Approve it to update the cookbook, or dismiss it to leave things as they are.</p>
+      <div id="pending-list" aria-label="Pending requests"></div>
+    </article>
+  </dialog>
+  <dialog id="mobile-menu-dialog">
+    <article class="mobile-panel">
+      <header><span>Browse</span><button type="button" id="close-mobile-menu" aria-label="Close menu">×</button></header>
+      <div id="mobile-tools"></div>
+      <a class="mobile-book-link" href="cookbook-reading-order.pdf" target="_blank" rel="noopener">
+        <span>View the original book</span><span aria-hidden="true">↗</span>
+      </a>
+      <button id="mobile-editor-access" type="button" class="mobile-book-link editor-access-button"><span class="editor-access-label">Editor access</span><span class="editor-badge" hidden></span></button>
+    </article>
+  </dialog>
+  <div id="submission-toast" class="submission-toast" role="status" aria-live="polite" hidden></div>
+  <dialog id="welcome-dialog" aria-labelledby="welcome-title">
+    <article class="add-panel welcome-panel">
+      <img src="/cookbook-icon.png?v=20261129-charcoal" width="64" height="64" alt="">
+      <h1 id="welcome-title">Your cookbook is updated!</h1>
+      <p id="welcome-intro">Save your cookbook for easy access.</p>
+      <a id="welcome-safari" hidden href="#"> <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg> Open in Safari</a>
+      <ol id="welcome-steps"></ol>
+      <button id="welcome-done" type="button">Done</button>
+      <p class="welcome-note">You can keep using your old shortcut, too.</p>
+    </article>
+  </dialog>
+  <footer><span>From Kathy’s collection.</span><button type="button" id="save-cookbook">Save cookbook to your device</button><a href="https://hyperlimn.github.io/Spencer.Family.Cookbook/?backup=1">Backup edition</a><span id="collection-stats"></span></footer>
+    <script src="app.js?v=20261129-resilience" defer></script>
+</body>
+</html>

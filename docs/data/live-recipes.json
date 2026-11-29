@@ -872,7 +872,8 @@
       "category": "Desserts",
       "contributor": "Deme Anderson",
       "source_pages": [
-        126
+        126,
+        127
       ],
       "pdf_page": 131,
       "source_side": "right",
@@ -883,27 +884,10 @@
         "8 eggs, beaten",
         "1 cup granulated sugar",
         "8 cups milk",
-        "2 Tbsp. vanilla"
-      ],
-      "directions": [
-        "Brown sugar Nutmeg Cinnamon",
-        "Lightly spread top surface of bread slices with butter. Lay in buttered 9-x 13-inch baking dish. Combine eggs, sugar, milk, vanilla. Mix together with a wire whisk or a blender. Pour mixture over bread. The bread may not absorb all the liquid. Save the extra egg, milk mixture. Refrigerate for 4 hours or overnight. Add the reserved liquid until all is absorbed. Sprinkle bread pudding generously with brown sugar, nutmeg, and cinnamon. Bake in a preheated 325º-350º oven for 1 hour until pudding is puffed and golden and knife inserted comes out clean. Serve at room temperature with custard sauce. Continued..."
-      ],
-      "file": "content/recipes/bread-pudding.md",
-      "revision": 1
-    },
-    {
-      "title": "Bread Pudding",
-      "slug": "bread-pudding-127",
-      "category": "Desserts",
-      "contributor": ". . . Continued",
-      "source_pages": [
-        127
-      ],
-      "pdf_page": 132,
-      "source_side": "left",
-      "needs_review": false,
-      "ingredients": [
+        "2 Tbsp. vanilla",
+        "Brown sugar",
+        "Nutmeg",
+        "Cinnamon",
         "Custard sauce:",
         "4 cups milk",
         "4 eggs",
@@ -912,11 +896,12 @@
         "2 tsp. vanilla"
       ],
       "directions": [
+        "Lightly spread top surface of bread slices with butter. Lay in buttered 9-x 13-inch baking dish. Combine eggs, sugar, milk, vanilla. Mix together with a wire whisk or a blender. Pour mixture over bread. The bread may not absorb all the liquid. Save the extra egg, milk mixture. Refrigerate for 4 hours or overnight. Add the reserved liquid until all is absorbed. Sprinkle bread pudding generously with brown sugar, nutmeg, and cinnamon. Bake in a preheated 325º-350º oven for 1 hour until pudding is puffed and golden and knife inserted comes out clean. Serve at room temperature with custard sauce.",
         "Heat milk until scalding in saucepan. Whisk; beat eggs with sugar and flour. Pour small amount of hot milk into egg mixture, stirring well. Add egg mixture to remaining hot milk.",
         "Cook mixture over medium heat, stirring constantly until coats metal spoon. Remove from heat and add vanilla."
       ],
-      "file": "content/recipes/bread-pudding-127.md",
-      "revision": 1
+      "file": "content/recipes/bread-pudding.md",
+      "revision": 2
     },
     {
       "title": "Breakfast Burritos",
@@ -2522,7 +2507,8 @@
       "category": "Desserts",
       "contributor": "Marge Brewer",
       "source_pages": [
-        116
+        116,
+        117
       ],
       "pdf_page": 121,
       "source_side": "right",
@@ -2536,48 +2522,22 @@
         "1 tsp. vanilla",
         "1 cup all-purpose flour",
         "½ tsp. salt",
-        "Preheat oven to 350º. Cream butter and sugar in large",
-        "mixing bowl at medium speed until light and fluffy. Beat",
-        "eggs, syrup, and vanilla. Add flour and salt; mix at low",
-        "speed until blended. Spread batter into a greased",
-        "9-x 13-inch pan. Bake for 20 – 25 minutes or until",
-        "a wooden toothpick comes out clean. Cool on rack.",
         "Second Layer Ingredients:",
         "2 cups confectioners’ sugar",
         "½ cup butter, softened",
         "32 Tbsp. crème de menthe",
-        "Combine confectioners’ sugar, butter, and crème de menthe",
-        "in a small bowl at low speed. Spread over cooled brownie",
-        "layer."
-      ],
-      "directions": [
-        "Continued..."
-      ],
-      "file": "content/recipes/creme-de-menthe-brownies.md",
-      "revision": 1
-    },
-    {
-      "title": "Crème de Menthe Brownies",
-      "slug": "creme-de-menthe-brownies-117",
-      "category": "Desserts",
-      "contributor": ". . . Continued",
-      "source_pages": [
-        117
-      ],
-      "pdf_page": 122,
-      "source_side": "left",
-      "needs_review": false,
-      "ingredients": [
         "Third Layer Ingredients:",
         "1 cup semisweet chocolate chips",
         "6 Tbsp. butter"
       ],
       "directions": [
+        "Preheat oven to 350º. Cream butter and sugar in large mixing bowl at medium speed until light and fluffy. Beat eggs, syrup, and vanilla. Add flour and salt; mix at low speed until blended. Spread batter into a greased 9-x 13-inch pan. Bake for 20 – 25 minutes or until a wooden toothpick comes out clean. Cool on rack.",
+        "Combine confectioners’ sugar, butter, and crème de menthe in a small bowl at low speed. Spread over cooled brownie layer.",
         "Melt chocolate chip pieces and butter in a small saucepan over low heat. Stir occasionally. Cool and spread over the second layer.",
         "Chill brownies in the refrigerator and cut into 32 – 40 squares. Store in a covered pan in the refrigerator."
       ],
-      "file": "content/recipes/creme-de-menthe-brownies-117.md",
-      "revision": 1
+      "file": "content/recipes/creme-de-menthe-brownies.md",
+      "revision": 2
     },
     {
       "title": "Crisp Confetti Salad",
@@ -8285,7 +8245,8 @@
       "category": "Main Courses",
       "contributor": "Marge Brewer",
       "source_pages": [
-        244
+        244,
+        245
       ],
       "pdf_page": 115,
       "source_side": "left",
@@ -8296,47 +8257,23 @@
         "¼ lb. thinly sliced Swiss cheese",
         "¼ lb. thinly sliced pepperoni",
         "¼ lb. thinly sliced American cheese",
-        "¼ lb. thinly sliced capo cola (cured Italian ham) or",
-        "cooked ham",
+        "¼ lb. thinly sliced capo cola (cured Italian ham) or cooked ham",
         "¼ lb. thinly sliced provolone cheese",
         "2 eggs",
         "½ tsp. garlic powder",
         "½ tsp. pepper",
         "1 (12 oz.) jar roasted red bell peppers, drained",
-        "1 (2.25 oz.) can sliced ripe olives or pepper rings,",
-        "drained",
+        "1 (2.25 oz.) can sliced ripe olives or pepper rings, drained",
         "1 egg yolk, beaten"
       ],
       "directions": [
-        "Heat oven to 350º. Lightly butter 13-x 9-inch pan or spray with cooking spray. Unroll 1 can of dough into 1 large rectangle; place in buttered pan. Press in bottom and ¾ inch up sides of pan to form crust, firmly pressing perforations to seal."
-      ],
-      "file": "content/recipes/stromboli.md",
-      "revision": 1
-    },
-    {
-      "title": "Stromboli",
-      "slug": "stromboli-245",
-      "category": "Main Courses",
-      "contributor": "Continued...",
-      "source_pages": [
-        245
-      ],
-      "pdf_page": 114,
-      "source_side": "right",
-      "needs_review": false,
-      "ingredients": [
-        "Layer all meats and cheeses in order listed over",
-        "dough. In small bowl, beat 2 eggs, garlic powder,",
-        "and pepper with wire whisk until well blended.",
-        "Pour over meat and cheese layers. Layer roasted",
-        "peppers and olives or pepper rings over top."
-      ],
-      "directions": [
+        "Heat oven to 350º. Lightly butter 13-x 9-inch pan or spray with cooking spray. Unroll 1 can of dough into 1 large rectangle; place in buttered pan. Press in bottom and ¾ inch up sides of pan to form crust, firmly pressing perforations to seal.",
+        "Layer all meats and cheeses in order listed over dough. In small bowl, beat 2 eggs, garlic powder, and pepper with wire whisk until well blended. Pour over meat and cheese layers. Layer roasted peppers and olives or pepper rings over top.",
         "Unroll second can of dough into 1 large rectangle; press into 13-x 9-inch rectangle, firmly pressing perforations to seal. Place over top of layered ingredients. Pinch edges to seal. Brush beaten egg yolks over dough. Cover with foil.",
         "Bake at 350º for 20 minutes. Remove foil; bake an additional 30 minutes or until deep golden brown. Cool 15 minutes before serving. Cut into squares. Serve warm."
       ],
-      "file": "content/recipes/stromboli-245.md",
-      "revision": 1
+      "file": "content/recipes/stromboli.md",
+      "revision": 2
     },
     {
       "title": "Stuffed Jalapenos",
@@ -9675,7 +9612,6 @@
   ],
   "contributors": [
     "(John’s favorite)",
-    ". . . Continued",
     "Athalie Huffine",
     "Aunt Betty Askew",
     "Aunt Betty's",
@@ -9689,7 +9625,6 @@
     "Carole Dotter",
     "Char Knox",
     "Connie",
-    "Continued...",
     "Dana Moore",
     "Debbie Kmit",
     "Debbie Madden",
@@ -9752,5 +9687,5 @@
     "Vicky East",
     "Vikki"
   ],
-  "synced_at": "2026-11-29T17:48:46.285928+00:00"
+  "synced_at": "2026-11-29T19:45:55.603Z"
 }
