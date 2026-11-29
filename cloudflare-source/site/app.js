@@ -521,3 +521,58 @@ document.querySelector('#welcome-done').addEventListener('click',()=>{try{localS
 document.querySelector('#save-cookbook').addEventListener('click',showWelcome);
 async function init(){const welcome=importCookbookPreferences();setAppearance();await refreshSettings();try{syncEditorMode((await api("session")).user);refreshEditorNotice()}catch{}await loadCatalog();let slug="";try{slug=decodeURIComponent(location.hash.slice(1));}catch{}if(slug){const aliases={"bread-pudding-127":"bread-pudding","creme-de-menthe-brownies-117":"creme-de-menthe-brownies","stromboli-245":"stromboli"};openRecipe(state.recipes.find(r=>r.slug===(Object.hasOwn(aliases,slug)?aliases[slug]:slug)));}if(welcome){showWelcome();trySafariHandoff();}}
 init();
+
+// Pull to refresh the catalog at the top of the page. Never intercept a dialog or form.
+function installPullToRefresh(){
+  const hint=document.getElementById('pull-refresh');
+  if(!hint)return;
+  const label=hint.querySelector('span'),threshold=90;
+  let gesture=null,reloading=false;
+  const modalOpen=()=>!!document.querySelector('dialog[open]');
+  const atTop=()=>window.scrollY<=1;
+  function reset(){
+    gesture=null;hint.hidden=true;hint.classList.remove('ready','refreshing');
+  }
+  function nestedScroller(target){
+    for(let el=target;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+      if(el.scrollHeight>el.clientHeight+2&&/^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY))return true;
+    }
+    return false;
+  }
+  document.addEventListener('touchstart',event=>{
+    if(reloading)return;
+    reset();
+    if(event.touches.length!==1||!atTop()||modalOpen()||event.target.closest?.('dialog,input,textarea,select,[contenteditable]')||nestedScroller(event.target))return;
+    const t=event.touches[0];
+    gesture={id:t.identifier,x:t.clientX,y:t.clientY,active:false,ready:false};
+  },{passive:true});
+  document.addEventListener('touchmove',event=>{
+    if(!gesture||reloading)return;
+    if(event.touches.length!==1||modalOpen()||!atTop()){reset();return;}
+    const t=event.touches[0];
+    if(t.identifier!==gesture.id){reset();return;}
+    const dy=t.clientY-gesture.y,dx=Math.abs(t.clientX-gesture.x);
+    if(!gesture.active){
+      if(dy<-8||dx>12&&dx>=Math.abs(dy)){reset();return;}
+      if(dy<12||dy<dx*1.3)return;
+      gesture.active=true;
+    }
+    if(event.cancelable)event.preventDefault();
+    gesture.ready=dy>=threshold;
+    hint.hidden=dy<12;
+    hint.classList.toggle('ready',gesture.ready);
+    label.textContent=gesture.ready?'Release to refresh':'Pull to refresh';
+    hint.style.setProperty('--pull-distance',Math.min(60,Math.max(0,dy*.55))+'px');
+  },{passive:false});
+  document.addEventListener('touchend',event=>{
+    if(!gesture||reloading)return;
+    const ended=Array.from(event.changedTouches).some(t=>t.identifier===gesture.id);
+    if(!ended||event.touches.length||!gesture.ready||modalOpen()||!atTop()){reset();return;}
+    gesture=null;reloading=true;hint.hidden=false;hint.classList.add('refreshing');
+    label.textContent='Refreshing…';
+    requestAnimationFrame(()=>requestAnimationFrame(()=>location.reload()));
+  },{passive:true});
+  document.addEventListener('touchcancel',()=>{if(!reloading)reset();},{passive:true});
+  window.addEventListener('pageshow',()=>{reloading=false;reset();});
+}
+installPullToRefresh();

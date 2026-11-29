@@ -202,3 +202,13 @@ dialog[open]{overscroll-behavior:contain}
 .review-alternative-section>h3{font-size:16px;margin:0 0 6px;color:var(--accent)}
 .review-alternative-section>p{font-size:13px;color:var(--muted);margin:0 0 14px}
 .review-alternative-section .review-field h4{font-size:13px;margin:0 0 8px}
+
+/* Catalog-only pull to refresh; disable native refresh to avoid duplicate reloads. */
+@media (pointer:coarse){html,body{overscroll-behavior-y:none}}
+#pull-refresh[hidden]{display:none!important}
+#pull-refresh{position:fixed;z-index:1000;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(var(--pull-distance,0px) - 38px));pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);box-shadow:var(--shadow);font:600 12px/1.4 var(--sans)}
+#pull-refresh svg{width:15px;height:15px;flex:none}
+#pull-refresh.ready,#pull-refresh.refreshing{color:var(--accent)}
+#pull-refresh.refreshing svg{animation:pull-refresh-spin .8s linear infinite}
+@keyframes pull-refresh-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pull-refresh.refreshing svg{animation:none}}

@@ -12,9 +12,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261129-alternative-fix2">
+  <link rel="stylesheet" href="styles.css?v=20261129-pull-refresh">
 </head>
 <body>
+  <div id="pull-refresh" role="status" aria-live="polite" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2 6M20 5v6h-6"/></svg><span>Pull to refresh</span></div>
   <header class="site-header">
     <a class="brand" href="#" aria-label="Spencer Family Cookbook home">
       <span class="brand-mark" id="dev-trigger" aria-hidden="true">S</span>
@@ -123,6 +124,6 @@
   </dialog>
   <div id="submission-toast" class="submission-toast" role="status" aria-live="polite" hidden></div>
   <footer><span>From Kathy’s collection.</span><span id="collection-stats"></span></footer>
-    <script src="app.js?v=20261129-resilience" defer></script>
+    <script src="app.js?v=20261129-pull-refresh" defer></script>
 </body>
 </html>

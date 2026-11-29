@@ -42,3 +42,13 @@ dialog[open]{overscroll-behavior:contain}
 #recipe-dialog.expanded[open]{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
 #recipe-dialog.expanded #recipe-detail{min-height:100vh;min-height:100dvh}
 #recipe-detail,.add-panel,.alternative-content{touch-action:pan-y}
+
+/* Catalog-only pull to refresh; disable native refresh to avoid duplicate reloads. */
+@media (pointer:coarse){html,body{overscroll-behavior-y:none}}
+#pull-refresh[hidden]{display:none!important}
+#pull-refresh{position:fixed;z-index:1000;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translate(-50%,calc(var(--pull-distance,0px) - 38px));pointer-events:none;display:flex;align-items:center;gap:8px;white-space:nowrap;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--muted);box-shadow:var(--shadow);font:600 12px/1.4 var(--sans)}
+#pull-refresh svg{width:15px;height:15px;flex:none}
+#pull-refresh.ready,#pull-refresh.refreshing{color:var(--accent)}
+#pull-refresh.refreshing svg{animation:pull-refresh-spin .8s linear infinite}
+@keyframes pull-refresh-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#pull-refresh.refreshing svg{animation:none}}
