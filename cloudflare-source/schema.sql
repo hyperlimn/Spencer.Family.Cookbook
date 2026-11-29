@@ -72,3 +72,12 @@ CREATE TRIGGER text_budget_limit BEFORE UPDATE OF text_bytes ON storage_guard WH
 
 INSERT INTO cookbook_settings(id,photos_enabled) VALUES(1,0);
 INSERT INTO storage_guard(id,managed_bytes,text_bytes) VALUES(1,0,0);
+
+CREATE TABLE IF NOT EXISTS analytics_daily (
+ day TEXT NOT NULL,
+ kind TEXT NOT NULL CHECK(kind IN ('page','browser','recipe')),
+ slug TEXT NOT NULL DEFAULT '',
+ hits INTEGER NOT NULL DEFAULT 0 CHECK(hits BETWEEN 0 AND 10000),
+ PRIMARY KEY(day,kind,slug)
+);
+CREATE INDEX IF NOT EXISTS analytics_kind_day ON analytics_daily(kind,day);
