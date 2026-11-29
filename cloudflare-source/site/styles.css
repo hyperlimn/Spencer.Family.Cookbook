@@ -231,3 +231,14 @@ dialog[open]{overscroll-behavior:contain}
 .analytics-bar{display:block;height:100%;background:var(--accent);border-radius:4px}
 .analytics-top-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px}
 .analytics-note{margin:16px 0 0}
+
+/* Compact help, available in the editor access and tools panels. */
+#dev-list .editor-help{margin:18px 0 0;padding:14px 0 0;border-top:1px solid var(--line)}
+#dev-list .editor-help>summary{font-size:15px;font-weight:600;cursor:pointer;padding:8px 0;color:var(--text)}
+.editor-help-content{padding:8px 0 0}
+#dev-list .editor-help input{width:100%;box-sizing:border-box;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:4px;padding:10px 12px;font:inherit;font-size:16px;margin:0 0 12px}
+.editor-help-topic{border-top:1px solid var(--line);padding:10px 0}
+.editor-help-topic>summary{font-size:14px;line-height:1.4;font-weight:500;cursor:pointer;color:var(--text);padding:2px 0}
+.editor-help-topic>p{font-size:13px;line-height:1.55;color:var(--muted);margin:8px 0 2px}
+.editor-help-status{font-size:12px;color:var(--muted);margin:8px 0 0}
+.editor-help-status:empty{display:none}
