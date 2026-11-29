@@ -176,3 +176,15 @@ html,body{background-color:var(--bg)}
 .alternative-content .detail-grid{margin-top:20px}
 .alternative-form .alternative-fields{padding:0 0 12px}
 .alternative-form .alternative-fields>p{font-size:12px;color:var(--muted);line-height:1.5}
+
+/* A modal owns its scrolling; prevent scroll chaining into the recipe catalog. */
+html.modal-scroll-lock{overflow:hidden;overscroll-behavior:none}
+html.modal-scroll-lock body{position:fixed;top:var(--modal-page-top,0px);left:0;right:0;width:100%;overflow:hidden;overscroll-behavior:none}
+dialog[open]{overscroll-behavior:contain}
+#recipe-dialog[open],#add-dialog[open]{overflow-x:hidden;overflow-y:auto;max-height:90vh;max-height:90dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+#recipe-dialog.expanded[open]{height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
+#recipe-dialog.expanded #recipe-detail{min-height:100vh;min-height:100dvh}
+#recipe-detail,.add-panel,.alternative-content{touch-action:pan-y}
+#recipe-form .form-actions{position:relative}
+#recipe-form #form-status[data-error]{font-weight:600;color:var(--text)}
+#alternative-form .alternative-fields label{min-width:0}

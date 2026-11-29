@@ -10,6 +10,31 @@ const ui={
   devDialog:document.querySelector("#dev-dialog"),devList:document.querySelector("#dev-list"),
   submissionToast:document.querySelector("#submission-toast")
 };
+// Keep the page fixed while a modal is open, including on iOS Safari.
+let modalPagePosition=null;
+function syncModalScrollLock(){
+  const open=!!document.querySelector('dialog[open]');
+  if(open&&modalPagePosition===null){
+    modalPagePosition={x:window.scrollX,y:window.scrollY};
+    document.body.style.setProperty('--modal-page-top',-modalPagePosition.y+'px');
+    document.documentElement.classList.add('modal-scroll-lock');
+  }else if(!open&&modalPagePosition!==null){
+    const {x,y}=modalPagePosition;modalPagePosition=null;
+    document.documentElement.classList.remove('modal-scroll-lock');
+    document.body.style.removeProperty('--modal-page-top');
+    window.scrollTo({left:x,top:y,behavior:'instant'});
+  }
+}
+function installModalScrollLock(){
+  const observer=new MutationObserver(syncModalScrollLock);
+  for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
+  syncModalScrollLock();
+}
+installModalScrollLock();
+function openScrollableRecipePanel(dialog){
+  dialog.showModal();syncModalScrollLock();dialog.scrollTop=0;
+}
+
 // A one-time, native-scroll preview of overflowing panels.
 const panelScrollHints=new WeakMap();
 function showPanelScrollHint(dialog){
@@ -94,7 +119,7 @@ function openRecipe(recipe){
   if(!recipe)return;
   const firstPage=recipe.source_pages?.[0];const sourceLink=firstPage?`<a href="cookbook-reading-order.pdf#page=${firstPage+2}" target="_blank">Original page${recipe.source_pages.length>1?"s":""} ${recipe.source_pages.join(", ")}</a>`:"";
   ui.detail.innerHTML=`<button type="button" class="close" aria-label="Close recipe">×</button><span class="detail-category">${escapeHtml(recipe.category)}</span><h1 class="detail-title">${escapeHtml(recipe.title)}</h1><p class="detail-by">${recipe.contributor?`Contributed by ${escapeHtml(recipe.contributor)}`:"From the family collection"}</p><div class="detail-grid"><section><h2>Ingredients</h2><ul class="ingredients">${recipe.ingredients.length?recipe.ingredients.map(item=>`<li>${escapeHtml(item)}</li>`).join(""):'<li>See original page</li>'}</ul></section><section class="directions"><h2>Directions</h2>${recipe.directions.map(step=>`<p>${escapeHtml(step)}</p>`).join("")}</section></div><div class="source-note">${sourceLink}<button type="button" class="expand-recipe">Full screen</button></div>`;
-  if(recipe.photo){const img=document.createElement("img");img.className="recipe-photo";img.src="/photos/"+encodeURIComponent(recipe.photo);img.alt=recipe.title;ui.detail.querySelector(".detail-grid").before(img);}for(const [label,value] of [["Yield",recipe.yield],["Family note",recipe.notes]])if(value){const section=document.createElement("p");section.textContent=label+": "+value;ui.detail.querySelector(".source-note").before(section);}const edit=document.createElement("button");edit.type="button";edit.textContent=currentUser?"Edit recipe":"Suggest an edit";edit.onclick=()=>{closeRecipe();editRecipe(recipe)};const source=ui.detail.querySelector(".source-note");if(currentUser){const editor=currentUser;const panel=document.createElement("section");panel.className="recipe-editor-tools";const label=document.createElement("span");label.className="editor-only-label";label.textContent="Editor tools";panel.append(label);const actions=document.createElement("div");actions.className="recipe-editor-actions";actions.append(edit);panel.append(actions);source.after(panel);api("history?slug="+encodeURIComponent(recipe.slug)).then(versions=>{if(currentUser!==editor||!panel.isConnected)return;const older=versions.filter(v=>v.revision<recipe.revision);if(!older.length)return;const h=document.createElement("button");h.type="button";h.textContent="Past versions";h.onclick=()=>{const list=document.createElement("section");list.className="editor-revision-list";for(const [index,version] of older.entries()){const d=document.createElement("details");const title=document.createElement("summary");title.textContent=(index===0?"Previous version":"Earlier version")+" · "+version.created_at;d.append(title);const pre=document.createElement("div");pre.textContent=[version.body.title,...version.body.ingredients,...version.body.directions].join("\\n");pre.style.whiteSpace="pre-wrap";d.append(pre);const b=document.createElement("button");b.type="button";b.textContent="Use this older version";b.onclick=()=>{closeRecipe();editRecipe({...version.body,revision:recipe.revision});};d.append(b);list.append(d);}h.remove();panel.append(list);};actions.append(h);}).catch(()=>{});}else source.append(edit);appendRecipeAlternative(recipe);ui.dialog.showModal();showPanelScrollHint(ui.dialog);history.replaceState(null,"",`#${recipe.slug}`);ui.detail.querySelector(".close").addEventListener("click",closeRecipe);ui.detail.querySelector(".expand-recipe").addEventListener("click",toggleRecipeSize);
+  if(recipe.photo){const img=document.createElement("img");img.className="recipe-photo";img.src="/photos/"+encodeURIComponent(recipe.photo);img.alt=recipe.title;ui.detail.querySelector(".detail-grid").before(img);}for(const [label,value] of [["Yield",recipe.yield],["Family note",recipe.notes]])if(value){const section=document.createElement("p");section.textContent=label+": "+value;ui.detail.querySelector(".source-note").before(section);}const edit=document.createElement("button");edit.type="button";edit.textContent=currentUser?"Edit recipe":"Suggest an edit";edit.onclick=()=>{closeRecipe();editRecipe(recipe)};const source=ui.detail.querySelector(".source-note");if(currentUser){const editor=currentUser;const panel=document.createElement("section");panel.className="recipe-editor-tools";const label=document.createElement("span");label.className="editor-only-label";label.textContent="Editor tools";panel.append(label);const actions=document.createElement("div");actions.className="recipe-editor-actions";actions.append(edit);panel.append(actions);source.after(panel);api("history?slug="+encodeURIComponent(recipe.slug)).then(versions=>{if(currentUser!==editor||!panel.isConnected)return;const older=versions.filter(v=>v.revision<recipe.revision);if(!older.length)return;const h=document.createElement("button");h.type="button";h.textContent="Past versions";h.onclick=()=>{const list=document.createElement("section");list.className="editor-revision-list";for(const [index,version] of older.entries()){const d=document.createElement("details");const title=document.createElement("summary");title.textContent=(index===0?"Previous version":"Earlier version")+" · "+version.created_at;d.append(title);const pre=document.createElement("div");pre.textContent=[version.body.title,...version.body.ingredients,...version.body.directions].join("\\n");pre.style.whiteSpace="pre-wrap";d.append(pre);const b=document.createElement("button");b.type="button";b.textContent="Use this older version";b.onclick=()=>{closeRecipe();editRecipe({...version.body,revision:recipe.revision});};d.append(b);list.append(d);}h.remove();panel.append(list);};actions.append(h);}).catch(()=>{});}else source.append(edit);appendRecipeAlternative(recipe);openScrollableRecipePanel(ui.dialog);history.replaceState(null,"",`#${recipe.slug}`);ui.detail.querySelector(".close").addEventListener("click",closeRecipe);ui.detail.querySelector(".expand-recipe").addEventListener("click",toggleRecipeSize);
 }
 function toggleRecipeSize(){const expanded=ui.dialog.classList.toggle("expanded");ui.detail.querySelector(".expand-recipe").textContent=expanded?"Exit full screen":"Full screen";ui.dialog.scrollTop=0}
 function closeRecipe(){ui.dialog.classList.remove("expanded");ui.dialog.close();history.replaceState(null,"",location.pathname+location.search)}
@@ -122,8 +147,8 @@ function editRecipe(recipe,submission=null){
   document.querySelector('#form-intro').textContent=submission?'Check the recipe below. Fix anything that needs changing, then approve it to add the changes to the cookbook.':currentUser?'When you publish, everyone will be able to see your changes.':'Send your recipe or changes to an editor. They will check them before adding them to the cookbook.';
   document.querySelector('#existing-photo').hidden=!recipe?.photo;
   if(recipe?.photo)document.querySelector('#photo-preview').src='/photos/'+encodeURIComponent(recipe.photo);else document.querySelector('#photo-preview').removeAttribute('src');
-  document.querySelector('#form-status').textContent='Submit when your recipe is ready.';
-  f.querySelector('[type=submit]').textContent=submission?'Approve & publish':currentUser?'Publish recipe':'Send recipe';syncPhotoOptions(photoOptions);ui.addDialog.showModal();showPanelScrollHint(ui.addDialog);refreshSettings();
+  delete document.querySelector('#form-status').dataset.error;document.querySelector('#form-status').textContent='Submit when your recipe is ready.';
+  f.querySelector('[type=submit]').textContent=submission?'Approve & publish':currentUser?'Publish recipe':'Send recipe';syncPhotoOptions(photoOptions);openScrollableRecipePanel(ui.addDialog);refreshSettings();
 }
 async function resizedPhoto(file){if(!file)return null;if(file.size>25000000)throw Error('Choose a photo smaller than 25 MB.');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(let q=.86;q>=.3;q-=.12){const data=c.toDataURL('image/jpeg',q);if(data.length<790000)return data;}throw Error('Photo is too large after resizing.');}finally{URL.revokeObjectURL(url);}}
 let pendingItems=[], pendingCount=null, latestChange=null, undoBusy=false;
@@ -335,8 +360,13 @@ document.querySelector("#recipe-form").addEventListener("submit",async event=>{
   event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget));if(editing&&!reviewing){values.slug=editing.slug;values.revision=editing.revision;}
   const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');const status=document.querySelector("#form-status");
   const alternative={};for(const k of ["title","contributor","yield","ingredients","directions","notes"]){alternative[k]=String(values['alt_'+k]||'').trim();delete values['alt_'+k];}
-  values.alternative=Object.values(alternative).some(Boolean)?alternative:null;
-  if(values.alternative&&(!alternative.title||!alternative.ingredients||!alternative.directions)){document.querySelector('#alternative-form').open=true;status.textContent="An alternative needs a name, ingredients and directions. Clear all alternative fields to remove it.";return;}
+  delete status.dataset.error;
+  if(Object.values(alternative).some(Boolean)){
+    alternative.title=alternative.title||'Modified version';
+    alternative.ingredients=alternative.ingredients||String(values.ingredients||'').trim();
+    alternative.directions=alternative.directions||String(values.directions||'').trim();
+    values.alternative=alternative;
+  }else values.alternative=null;
   button.disabled=true;button.textContent="Sending…";status.textContent="Sending recipe…";
   try{
     if(photoOptions){const photo=await resizedPhoto(document.querySelector("#photo-input").files[0]);if(photo)values.photo_data=photo;values.remove_photo=document.querySelector("#remove-photo").checked;}
@@ -345,7 +375,7 @@ document.querySelector("#recipe-form").addEventListener("submit",async event=>{
     if(!response.ok)throw new Error(result.error||`Submission ${response.status}`);
     const wasReview=reviewing;reviewing=null;form.reset();status.textContent="Submit when your recipe is ready.";button.disabled=false;button.textContent="Send recipe";ui.addDialog.close();showSubmissionToast(result.published||wasReview?"Recipe published.":"Recipe submitted for review. Thank you!");if(result.published||wasReview){await loadCatalog();await refreshUndo();}if(wasReview){pendingItems=pendingItems.filter(x=>x.id!==wasReview.id);setPendingCount(pendingItems.length);openReviewPanel();}
   }catch(error){
-    status.textContent=error.message||"The recipe could not be sent. Please try again.";button.disabled=false;button.textContent=reviewing?"Approve & publish":currentUser?"Publish recipe":"Send recipe";console.error(error);
+    status.dataset.error="true";status.textContent=error.message||"The recipe could not be sent. Please try again.";status.scrollIntoView({block:"nearest",behavior:"auto"});button.disabled=false;button.textContent=reviewing?"Approve & publish":currentUser?"Publish recipe":"Send recipe";console.error(error);
   }
 });
 ui.dialog.addEventListener("click",event=>{if(event.target===ui.dialog)closeRecipe()});

@@ -50,6 +50,31 @@ function render(){
   document.querySelectorAll("[data-category]").forEach(button=>button.classList.toggle("active",button.dataset.category===state.category));
   document.querySelectorAll("[data-contributor]").forEach(button=>button.classList.toggle("active",button.dataset.contributor===state.contributor));
 }
+// Keep the page fixed while a modal is open, including on iOS Safari.
+let modalPagePosition=null;
+function syncModalScrollLock(){
+  const open=!!document.querySelector('dialog[open]');
+  if(open&&modalPagePosition===null){
+    modalPagePosition={x:window.scrollX,y:window.scrollY};
+    document.body.style.setProperty('--modal-page-top',-modalPagePosition.y+'px');
+    document.documentElement.classList.add('modal-scroll-lock');
+  }else if(!open&&modalPagePosition!==null){
+    const {x,y}=modalPagePosition;modalPagePosition=null;
+    document.documentElement.classList.remove('modal-scroll-lock');
+    document.body.style.removeProperty('--modal-page-top');
+    window.scrollTo({left:x,top:y,behavior:'instant'});
+  }
+}
+function installModalScrollLock(){
+  const observer=new MutationObserver(syncModalScrollLock);
+  for(const d of document.querySelectorAll('dialog'))observer.observe(d,{attributes:true,attributeFilter:['open']});
+  syncModalScrollLock();
+}
+installModalScrollLock();
+function openScrollableRecipePanel(dialog){
+  dialog.showModal();syncModalScrollLock();dialog.scrollTop=0;
+}
+
 function appendRecipeAlternative(recipe){
   const a=recipe.alternative;
   if(!a||!Array.isArray(a.ingredients)||!a.ingredients.length||!Array.isArray(a.directions)||!a.directions.length)return;
@@ -62,7 +87,7 @@ function openRecipe(recipe){
   const firstPage=recipe.source_pages?.[0];const sourceLink=firstPage?`<a href="cookbook-reading-order.pdf#page=${firstPage+2}" target="_blank">Original page${recipe.source_pages.length>1?"s":""} ${recipe.source_pages.join(", ")}</a>`:"";
   ui.detail.innerHTML=`<button type="button" class="close" aria-label="Close recipe">×</button><span class="detail-category">${escapeHtml(recipe.category)}</span><h1 class="detail-title">${escapeHtml(recipe.title)}</h1><p class="detail-by">${recipe.contributor?`Contributed by ${escapeHtml(recipe.contributor)}`:"From the family collection"}</p><div class="detail-grid"><section><h2>Ingredients</h2><ul class="ingredients">${recipe.ingredients.length?recipe.ingredients.map(item=>`<li>${escapeHtml(item)}</li>`).join(""):'<li>See original page</li>'}</ul></section><section class="directions"><h2>Directions</h2>${recipe.directions.map(step=>`<p>${escapeHtml(step)}</p>`).join("")}</section></div><div class="source-note">${sourceLink}<button type="button" class="expand-recipe">Full screen</button></div>`;
   for(const [label,value] of [["Servings",recipe.yield],["Family note",recipe.notes]])if(value){const p=document.createElement("p");p.textContent=label+": "+value;ui.detail.querySelector(".source-note").before(p);}
-  appendRecipeAlternative(recipe);ui.dialog.showModal();history.replaceState(null,"",`#${recipe.slug}`);ui.detail.querySelector(".close").addEventListener("click",closeRecipe);ui.detail.querySelector(".expand-recipe").addEventListener("click",toggleRecipeSize);
+  appendRecipeAlternative(recipe);openScrollableRecipePanel(ui.dialog);history.replaceState(null,"",`#${recipe.slug}`);ui.detail.querySelector(".close").addEventListener("click",closeRecipe);ui.detail.querySelector(".expand-recipe").addEventListener("click",toggleRecipeSize);
 }
 function toggleRecipeSize(){const expanded=ui.dialog.classList.toggle("expanded");ui.detail.querySelector(".expand-recipe").textContent=expanded?"Exit full screen":"Full screen";ui.dialog.scrollTop=0}
 function closeRecipe(){ui.dialog.classList.remove("expanded");ui.dialog.close();history.replaceState(null,"",location.pathname+location.search)}
