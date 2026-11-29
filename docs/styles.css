@@ -21,3 +21,15 @@ html[data-face="readable"]{--bg:#fff;--surface:#fff;--soft:#edf2ff;--text:#10101
 @media(max-width:820px){input:not([type="checkbox"]),select,textarea{font-size:16px!important}.search input::placeholder{font-size:11px}}
 
 .cookbook-update{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface);color:var(--text);border-bottom:1px solid var(--line);padding:18px clamp(22px,5vw,72px)}.cookbook-update>div{flex:1 1 240px}.cookbook-update strong{font:23px var(--serif)}.cookbook-update p{margin:6px 0 0;font-size:14px;line-height:1.4;color:var(--muted)}.cookbook-update a,.cookbook-update button{font:600 14px var(--sans);padding:12px 16px;border:1px solid var(--line);border-radius:4px;background:var(--text);color:var(--bg);text-decoration:none;cursor:pointer}.cookbook-update button{background:var(--bg);color:var(--text)}.cookbook-update [hidden],#add-recipe[hidden]{display:none!important}
+
+/* Optional recipe alternative: stays in the original recipe's scroll flow. */
+.recipe-alternative,.alternative-form{margin-top:24px;border-top:1px solid var(--line);color:var(--text)}
+.recipe-alternative>summary,.alternative-form>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;font-size:14px;font-weight:600;color:var(--accent)}
+.recipe-alternative>summary::-webkit-details-marker,.alternative-form>summary::-webkit-details-marker{display:none}
+.recipe-alternative>summary::after,.alternative-form>summary::after{content:"+";font-size:22px;line-height:1;font-weight:400}
+.recipe-alternative[open]>summary::after,.alternative-form[open]>summary::after{content:"−"}
+.alternative-content{border-top:1px solid var(--line);padding-top:20px}
+.alternative-content .alternative-title{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(22px,4vw,32px);font-weight:400;margin:0 0 12px}
+.alternative-content .detail-grid{margin-top:20px}
+.alternative-form .alternative-fields{padding:0 0 12px}
+.alternative-form .alternative-fields>p{font-size:12px;color:var(--muted);line-height:1.5}

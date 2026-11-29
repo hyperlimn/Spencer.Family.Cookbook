@@ -164,3 +164,15 @@ html,body{background-color:var(--bg)}
 .home-guide-panel #home-guide-done{width:100%;background:var(--text);color:var(--bg);border:1px solid var(--text)}
 #home-guide-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}#home-guide-actions button,#home-guide-actions a{background:var(--surface);color:var(--text);border:1px solid var(--line)}#home-guide-status{grid-column:1/-1;color:var(--muted);font:13px/1.4 var(--sans);margin:0}#home-guide-status:empty{display:none}
 #dev-list .shareable-guides{margin:20px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}#dev-list .shareable-guides p{font:14px/1.5 var(--sans);color:var(--muted);margin:6px 0 12px}#dev-list .guide-admin-actions{display:flex;flex-wrap:wrap;gap:8px}#dev-list .guide-admin-actions button{flex:1;background:var(--surface);color:var(--text);border-color:var(--line)}
+
+/* Optional recipe alternative: stays in the original recipe's scroll flow. */
+.recipe-alternative,.alternative-form{margin-top:24px;border-top:1px solid var(--line);color:var(--text)}
+.recipe-alternative>summary,.alternative-form>summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0;font-size:14px;font-weight:600;color:var(--accent)}
+.recipe-alternative>summary::-webkit-details-marker,.alternative-form>summary::-webkit-details-marker{display:none}
+.recipe-alternative>summary::after,.alternative-form>summary::after{content:"+";font-size:22px;line-height:1;font-weight:400}
+.recipe-alternative[open]>summary::after,.alternative-form[open]>summary::after{content:"−"}
+.alternative-content{border-top:1px solid var(--line);padding-top:20px}
+.alternative-content .alternative-title{font-family:"DM Serif Display",Georgia,serif;font-size:clamp(22px,4vw,32px);font-weight:400;margin:0 0 12px}
+.alternative-content .detail-grid{margin-top:20px}
+.alternative-form .alternative-fields{padding:0 0 12px}
+.alternative-form .alternative-fields>p{font-size:12px;color:var(--muted);line-height:1.5}
