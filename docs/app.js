@@ -145,7 +145,7 @@ function installPullToRefresh(){
   if(!navigator.standalone&&!matchMedia('(display-mode: standalone)').matches)return;
   const hint=document.getElementById('pull-refresh');
   if(!hint)return;
-  const label=hint.querySelector('span'),threshold=90;
+  const label=hint.querySelector('span'),threshold=180;
   let gesture=null,reloading=false;
   const modalOpen=()=>!!document.querySelector('dialog[open]');
   const atTop=()=>window.scrollY<=1;
