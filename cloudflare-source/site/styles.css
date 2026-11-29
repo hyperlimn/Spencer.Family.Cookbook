@@ -188,3 +188,17 @@ dialog[open]{overscroll-behavior:contain}
 #recipe-form .form-actions{position:relative}
 #recipe-form #form-status[data-error]{font-weight:600;color:var(--text)}
 #alternative-form .alternative-fields label{min-width:0}
+
+/* Alternative fields and focused review styling. */
+#alternative-form .alternative-enable{display:flex;align-items:center;gap:9px;flex-direction:row;margin:0 0 12px}
+#alternative-form .alternative-enable input{width:21px;height:21px;min-height:0;appearance:auto;accent-color:var(--accent);padding:0;flex:none}
+.alternative-field{margin:0 0 14px;min-width:0}
+.alternative-field-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 5px}
+.alternative-field-heading label{margin:0!important}
+#alternative-form .clear-alternative-field{font:600 12px var(--sans);color:var(--accent);background:none;border:1px solid var(--line);border-radius:4px;min-height:32px;padding:5px 12px;cursor:pointer}
+.alternative-field>input,.alternative-field>textarea{display:block;width:100%;box-sizing:border-box}
+.review-alternative-drawer .review-drawer-heading small{color:var(--accent);font-weight:600}
+.review-alternative-section{border:1px solid var(--line);padding:14px;border-radius:5px;margin:12px 0}
+.review-alternative-section>h3{font-size:16px;margin:0 0 6px;color:var(--accent)}
+.review-alternative-section>p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.review-alternative-section .review-field h4{font-size:13px;margin:0 0 8px}

@@ -137,18 +137,40 @@ async function refreshSettings(){
   try{const settings=await api('settings');if(version===settingsRequest)syncPhotoOptions(settings.photos_enabled);}
   catch(e){if(version===settingsRequest)syncPhotoOptions(false);}
 }
+const altKeys=['title','contributor','yield','ingredients','directions','notes'];
+function alternativeFields(source){return Object.fromEntries(altKeys.map(k=>[k,Array.isArray(source?.[k])?source[k].join('\n'):String(source?.[k]??'')]));}
+function alternativeFingerprint(source){return source?JSON.stringify(Object.values(alternativeFields(source)).map(s=>s.trim())):'';}
+function setupAlternativeForm(recipe,submission){
+  const f=document.querySelector('#recipe-form'),d=document.querySelector('#alternative-form'),check=document.querySelector('#include-alternative');
+  const source=recipe?.alternative||recipe;
+  const values=alternativeFields(source);
+  for(const k of altKeys)f.elements['alt_'+k].value=values[k];
+  check.checked=!!recipe?.alternative;d.open=!!submission&&submissionKind(submission).alternative;
+  d.dataset.prefilled=recipe?'true':'false';
+}
+function seedAlternativeFromForm(){
+  const f=document.querySelector('#recipe-form'),d=document.querySelector('#alternative-form');
+  if(d.dataset.prefilled==='true')return;
+  for(const k of altKeys)f.elements['alt_'+k].value=f.elements[k].value;
+  d.dataset.prefilled='true';
+}
+const alternativeForm=document.querySelector('#alternative-form');
+alternativeForm.addEventListener('toggle',()=>{if(alternativeForm.open)seedAlternativeFromForm();});
+alternativeForm.addEventListener('input',e=>{if(e.target.name?.startsWith('alt_'))document.querySelector('#include-alternative').checked=true;});
+alternativeForm.addEventListener('click',e=>{const b=e.target.closest('[data-clear-alt]');if(!b)return;const field=document.getElementById('alt-'+b.dataset.clearAlt);field.value='';document.querySelector('#include-alternative').checked=true;field.focus();});
 function editRecipe(recipe,submission=null){
   editing=recipe;reviewing=submission;const f=document.querySelector('#recipe-form');f.reset();document.querySelector('#review-comparison')?.remove();
   if(submission?.base_revision){const original=state.recipes.find(x=>x.slug===recipe.slug);if(original){const d=document.createElement('details');d.id='review-comparison';const s=document.createElement('summary');s.textContent='See what changed';d.append(s);let changes=0;for(const [key,label] of [['title','Recipe name'],['contributor','Contributor'],['category','Category'],['yield','Servings'],['ingredients','Ingredients'],['directions','Directions'],['notes','Family note'],['alternative','Alternative version']]){const text=reviewText;const before=text(original[key]),after=text(recipe[key]);if(before===after)continue;changes++;const section=document.createElement('section');const title=document.createElement('strong');title.textContent=label;section.append(title);for(const [caption,value] of [['In the cookbook now',before],['Suggested change',after]]){const p=document.createElement('p');p.textContent=caption+':\n'+(value||'(empty)');section.append(p)}d.append(section)}if((original.photo||'')!==(recipe.photo||'')){changes++;const p=document.createElement('p');p.textContent='Recipe photo changed.';d.append(p)}if(!changes){const p=document.createElement('p');p.textContent='No changes to the recipe text or photo were found.';d.append(p)}f.before(d);}}
   for(const k of ['title','category','contributor','yield','notes','submitted_by','ingredients','directions'])if(f.elements[k])f.elements[k].value=Array.isArray(recipe?.[k])?recipe[k].join('\n'):recipe?.[k]||'';
-  const altForm=document.querySelector('#alternative-form');altForm.open=false;for(const k of ["title","contributor","yield","ingredients","directions","notes"])f.elements['alt_'+k].value=Array.isArray(recipe?.alternative?.[k])?recipe.alternative[k].join('\n'):recipe?.alternative?.[k]||'';
+  setupAlternativeForm(recipe,submission);
   ui.addDialog.querySelector('.detail-category').textContent=currentUser?'Editor mode':'Family collection';ui.addDialog.classList.toggle('editor-only-form',!!currentUser);
-  ui.addDialog.querySelector('h1').textContent=submission?'Review request':recipe?(currentUser?'Edit recipe':'Suggest an edit'):'Add a recipe';
+  const kind=submission?submissionKind(submission):null;
+  ui.addDialog.querySelector('h1').textContent=kind?.alternative?'Review '+(kind.primary?'recipe & alternative':'alternative version'):submission?'Review request':recipe?(currentUser?'Edit recipe':'Suggest an edit'):'Add a recipe';
   document.querySelector('#form-intro').textContent=submission?'Check the recipe below. Fix anything that needs changing, then approve it to add the changes to the cookbook.':currentUser?'When you publish, everyone will be able to see your changes.':'Send your recipe or changes to an editor. They will check them before adding them to the cookbook.';
   document.querySelector('#existing-photo').hidden=!recipe?.photo;
   if(recipe?.photo)document.querySelector('#photo-preview').src='/photos/'+encodeURIComponent(recipe.photo);else document.querySelector('#photo-preview').removeAttribute('src');
   delete document.querySelector('#form-status').dataset.error;document.querySelector('#form-status').textContent='Submit when your recipe is ready.';
-  f.querySelector('[type=submit]').textContent=submission?'Approve & publish':currentUser?'Publish recipe':'Send recipe';syncPhotoOptions(photoOptions);openScrollableRecipePanel(ui.addDialog);refreshSettings();
+  f.querySelector('[type=submit]').textContent=kind?.alternative&&!kind.primary?'Approve alternative':submission?'Approve & publish':currentUser?'Publish recipe':'Send recipe';syncPhotoOptions(photoOptions);openScrollableRecipePanel(ui.addDialog);refreshSettings();
 }
 async function resizedPhoto(file){if(!file)return null;if(file.size>25000000)throw Error('Choose a photo smaller than 25 MB.');const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const scale=Math.min(1,1200/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));const ctx=c.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);for(let q=.86;q>=.3;q-=.12){const data=c.toDataURL('image/jpeg',q);if(data.length<790000)return data;}throw Error('Photo is too large after resizing.');}finally{URL.revokeObjectURL(url);}}
 let pendingItems=[], pendingCount=null, latestChange=null, undoBusy=false;
@@ -219,12 +241,35 @@ let reviewRequestBusy=false;
 function updateReviewLink(){const b=document.querySelector('#open-pending-reviews');if(b){b.hidden=!(pendingCount>0);if(pendingCount>0)b.textContent='Review '+pendingCount+' pending '+(pendingCount===1?'change':'changes');}}
 const reviewFields=[['title','Recipe name'],['contributor','Contributor'],['category','Category'],['yield','Servings'],['ingredients','Ingredients'],['directions','Directions'],['notes','Family note'],['alternative','Alternative version']];
 function reviewText(value){if(value&&typeof value==='object'&&!Array.isArray(value))return [value.title,value.contributor,value.yield,Array.isArray(value.ingredients)?'Ingredients:\n'+value.ingredients.join('\n'):value.ingredients,Array.isArray(value.directions)?'Directions:\n'+value.directions.join('\n'):value.directions,value.notes].filter(Boolean).join('\n');return Array.isArray(value)?value.join('\n'):String(value??'');}
+function submissionKind(item){
+  const original=item.base_revision?state.recipes.find(x=>x.slug===item.slug):null;
+  const alternative=alternativeFingerprint(original?.alternative)!==alternativeFingerprint(item.body.alternative);
+  const primary=!original||reviewFields.filter(([k])=>k!=='alternative').some(([k])=>reviewText(original[k])!==reviewText(item.body[k]))||(original.photo||'')!==(item.body.photo||'');
+  return {alternative,primary,label:alternative?(primary?'Recipe + alternative change':item.body.alternative?(original?.alternative?'Alternative version edit':'New alternative version'):'Remove alternative version'):(item.base_revision?'Suggested edit':'New recipe')};
+}
+function appendAlternativeReview(container,original,proposed){
+  const section=document.createElement('section');section.className='review-alternative-section';
+  const heading=document.createElement('h3');heading.textContent=proposed?'Alternative version':'Remove alternative version';section.append(heading);
+  const note=document.createElement('p');note.textContent=proposed?(original?.alternative?'Compare the current and proposed alternative.':'A new version attached to the original recipe. The original remains available.'):'The existing alternative will be removed; the original recipe stays available.';section.append(note);
+  const before=original?.alternative||original,after=proposed;
+  for(const [key,label] of [['title','Name'],['contributor','Contributor'],['yield','Servings'],['ingredients','Ingredients'],['directions','Directions'],['notes','Family note']]){
+    const row=document.createElement('div');row.className='review-field';
+    const h=document.createElement('h4');h.textContent=label;row.append(h);
+    const vals=document.createElement('div');vals.className=before?'review-values comparison':'review-values';
+    for(const [caption,value] of [...(before?[[original?.alternative?'Current alternative':'Original recipe',reviewText(before[key])]]:[]),[after?'Proposed alternative':'After removal',reviewText(after?.[key])]]){
+      const cell=document.createElement('div');cell.className='review-value';const small=document.createElement('small');small.textContent=caption;const p=document.createElement('p');p.textContent=value||'(empty)';cell.append(small,p);vals.append(cell);
+    }
+    row.append(vals);section.append(row);
+  }
+  container.append(section);
+}
 function appendReviewDetails(container,item){
   const original=item.base_revision?state.recipes.find(x=>x.slug===item.slug):null;
   const proposed=item.body;
   if(item.base_revision&&!original){const p=document.createElement('p');p.textContent='The current recipe could not be found. Check the cookbook before approving.';container.append(p);}
   let count=0;
   for(const [key,label] of reviewFields){
+    if(key==='alternative'){if(alternativeFingerprint(original?.alternative)!==alternativeFingerprint(proposed.alternative)){count++;appendAlternativeReview(container,original,proposed.alternative);}continue;}
     const before=reviewText(original?.[key]),after=reviewText(proposed[key]);
     if(original&&before===after||!original&&!after)continue;
     count++;
@@ -251,12 +296,12 @@ function appendReviewDetails(container,item){
 async function decideRequest(item,action){
   if(reviewRequestBusy)return;
   if(action==='decline'&&!confirm('Dismiss this request? The cookbook will stay as it is.'))return;
-  reviewRequestBusy=true;
+  const kind=submissionKind(item);reviewRequestBusy=true;
   try{
     await api('review',{id:item.id,action});
     pendingItems=pendingItems.filter(x=>x.id!==item.id);setPendingCount(pendingItems.length);updateReviewLink();renderReviewQueue();
     if(action==='approve'){await loadCatalog();await refreshUndo();}
-    showSubmissionToast(action==='approve'?'Change approved and published.':'Request dismissed.');
+    showSubmissionToast(action==='approve'?(kind.alternative?'Alternative request approved and published.':'Change approved and published.'):'Request dismissed.');
     await reloadReviewQueue();
   }catch(e){alert(e.message);await reloadReviewQueue();}
   finally{reviewRequestBusy=false;}
@@ -268,21 +313,21 @@ function renderPending(box){
   const shown=pendingItems;
   if(!shown.length){const p=document.createElement('p');p.className='review-empty';p.textContent='You’re all caught up! Nothing is waiting.';box.append(p);}
   for(const item of shown){
-    const drawer=document.createElement('details');drawer.className='review-drawer';drawer.dataset.requestId=item.id;
+    const kind=submissionKind(item);const drawer=document.createElement('details');drawer.className='review-drawer'+(kind.alternative?' review-alternative-drawer':'');drawer.dataset.requestId=item.id;
     const summary=document.createElement('summary');
     const heading=document.createElement('span');heading.className='review-drawer-heading';
     const title=document.createElement('strong');title.textContent=item.body.title;heading.append(title);
-    const meta=document.createElement('small');meta.textContent=(item.base_revision?'Suggested edit':'New recipe')+' · '+(item.body.submitted_by||'Anonymous');heading.append(meta);summary.append(heading);
+    const meta=document.createElement('small');meta.textContent=kind.label+' · '+(item.body.submitted_by||'Anonymous');heading.append(meta);summary.append(heading);
     const chevron=document.createElement('span');chevron.className='review-chevron';chevron.setAttribute('aria-hidden','true');chevron.textContent='›';summary.append(chevron);drawer.append(summary);
     const body=document.createElement('div');body.className='review-drawer-body';
     if(item.base_revision){
       const comparison=document.createElement('div');comparison.className='review-comparison-content';comparison.id='comparison-'+item.id;
       const toggle=document.createElement('button');toggle.type='button';toggle.className='review-comparison-toggle';toggle.setAttribute('aria-controls',comparison.id);
       const setExpanded=expanded=>{comparison.hidden=!expanded;toggle.setAttribute('aria-expanded',String(expanded));toggle.textContent=expanded?'Hide changes':'See what changed';};
-      setExpanded(openId===item.id&&comparisonOpen);toggle.addEventListener('click',()=>setExpanded(comparison.hidden));body.append(toggle,comparison);appendReviewDetails(comparison,item);
+      setExpanded(kind.alternative||openId===item.id&&comparisonOpen);toggle.addEventListener('click',()=>setExpanded(comparison.hidden));body.append(toggle,comparison);appendReviewDetails(comparison,item);
     }else{appendReviewDetails(body,item);}
     const actions=document.createElement('div');actions.className='review-actions';
-    addButton(actions,'Approve',()=>decideRequest(item,'approve'));
+    addButton(actions,kind.alternative?(kind.primary?'Approve recipe & alternative':item.body.alternative?'Approve alternative':'Approve removal'):'Approve',()=>decideRequest(item,'approve'));
     addButton(actions,'Edit before approving',()=>{reviewDialog.close();editRecipe(item.body,item);});
     addButton(actions,'Dismiss',()=>decideRequest(item,'decline'));
     body.append(actions);drawer.append(body);drawer.open=openId===item.id;box.append(drawer);
@@ -361,10 +406,13 @@ document.querySelector("#recipe-form").addEventListener("submit",async event=>{
   const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');const status=document.querySelector("#form-status");
   const alternative={};for(const k of ["title","contributor","yield","ingredients","directions","notes"]){alternative[k]=String(values['alt_'+k]||'').trim();delete values['alt_'+k];}
   delete status.dataset.error;
-  if(Object.values(alternative).some(Boolean)){
+  if(document.querySelector('#include-alternative').checked){
     alternative.title=alternative.title||'Modified version';
-    alternative.ingredients=alternative.ingredients||String(values.ingredients||'').trim();
-    alternative.directions=alternative.directions||String(values.directions||'').trim();
+    if(!alternative.ingredients||!alternative.directions){
+      document.querySelector('#alternative-form').open=true;
+      status.dataset.error="true";status.textContent="Enter alternative ingredients and directions before submitting.";
+      document.getElementById(!alternative.ingredients?'alt-ingredients':'alt-directions').focus();return;
+    }
     values.alternative=alternative;
   }else values.alternative=null;
   button.disabled=true;button.textContent="Sending…";status.textContent="Sending recipe…";
