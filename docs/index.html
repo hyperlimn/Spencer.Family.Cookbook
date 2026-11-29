@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20260811-original-book">
+  <link rel="stylesheet" href="styles.css?v=20261129-transition">
 </head>
 <body>
   <header class="site-header">
@@ -20,11 +20,16 @@
     <nav class="primary-nav" aria-label="Cookbook links">
       <button id="surprise" type="button">Surprise me</button>
       <a href="cookbook-reading-order.pdf" target="_blank" rel="noopener">Original book</a>
-      <button id="add-recipe" type="button">Add recipe</button>
+      <button id="add-recipe" type="button" hidden>Add recipe</button>
       <button id="mobile-menu-button" class="menu-button" type="button" aria-label="Open browse menu" aria-haspopup="dialog"><span></span><span></span><span></span></button>
     </nav>
   </header>
 
+  <section id="cookbook-update" class="cookbook-update" aria-live="polite">
+    <div><strong id="update-title">Opening your updated cookbook…</strong><p id="update-description">Your family recipes are right here.</p></div>
+    <a id="update-link" href="https://cookbook.spencer-family-cookbook.workers.dev/?from=classic">Open updated cookbook</a>
+    <button type="button" id="stay-backup">Use backup edition</button>
+  </section>
   <main>
     <section class="tools" aria-label="Search and appearance">
       <form class="search" id="search-form" role="search">
@@ -115,6 +120,6 @@
   </dialog>
   <div id="submission-toast" class="submission-toast" role="status" aria-live="polite" hidden></div>
   <footer><span>From Kathy’s collection.</span><span id="collection-stats"></span></footer>
-    <script src="app.js?v=20260811-original-book" defer></script>
+    <script src="app.js?v=20261129-transition" defer></script>
 </body>
 </html>

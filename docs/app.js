@@ -12,7 +12,14 @@ const ui={
 };
 const state={recipes:[],query:"",category:"",contributor:""};
 const repository="https://github.com/hyperlimn/Spencer.Family.Cookbook";
-const recipeSubmissionEndpoint="https://spencer-family-cookbook.hyperlimn.workers.dev";
+const liveCookbook="https://cookbook.spencer-family-cookbook.workers.dev";
+function updatedCookbookURL(){const u=new URL(liveCookbook);u.searchParams.set('from','classic');try{u.searchParams.set('face',localStorage.getItem('cookbook-face')||'minimal');u.searchParams.set('theme',localStorage.getItem('cookbook-theme')||'light');}catch{}u.hash=location.hash;return u.href;}
+let stayInBackup=new URLSearchParams(location.search).get('backup')==='1';
+function showBackup(){document.querySelector('#update-title').textContent='Cookbook backup edition';document.querySelector('#update-description').textContent='Browse saved recipes here. To add or change a recipe, open the updated cookbook.';document.querySelector('#stay-backup').hidden=true;document.querySelector('#update-link').href=updatedCookbookURL();}
+document.querySelector('#stay-backup').addEventListener('click',()=>{stayInBackup=true;const u=new URL(location.href);u.searchParams.set('backup','1');history.replaceState(null,'',u.href);showBackup();});
+document.querySelector('#update-link').addEventListener('click',e=>{e.currentTarget.href=updatedCookbookURL();});
+async function checkUpdatedCookbook(){if(stayInBackup){showBackup();return;}const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),2500);try{const r=await fetch(liveCookbook+'/api/transition-health',{signal:controller.signal,credentials:'omit',cache:'no-store'});if(r.ok&&(await r.json()).ok&&!stayInBackup){location.replace(updatedCookbookURL());return;}}catch{}finally{clearTimeout(timer);}showBackup();}
+
 const escapeHtml=value=>String(value??"").replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char]));
 const normalize=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const countBy=key=>state.recipes.reduce((result,recipe)=>{const value=recipe[key];if(value)result[value]=(result[value]||0)+1;return result},{});
@@ -47,6 +54,7 @@ function openRecipe(recipe){
   if(!recipe)return;
   const firstPage=recipe.source_pages?.[0];const sourceLink=firstPage?`<a href="cookbook-reading-order.pdf#page=${firstPage+2}" target="_blank">Original page${recipe.source_pages.length>1?"s":""} ${recipe.source_pages.join(", ")}</a>`:"";
   ui.detail.innerHTML=`<button type="button" class="close" aria-label="Close recipe">×</button><span class="detail-category">${escapeHtml(recipe.category)}</span><h1 class="detail-title">${escapeHtml(recipe.title)}</h1><p class="detail-by">${recipe.contributor?`Contributed by ${escapeHtml(recipe.contributor)}`:"From the family collection"}</p><div class="detail-grid"><section><h2>Ingredients</h2><ul class="ingredients">${recipe.ingredients.length?recipe.ingredients.map(item=>`<li>${escapeHtml(item)}</li>`).join(""):'<li>See original page</li>'}</ul></section><section class="directions"><h2>Directions</h2>${recipe.directions.map(step=>`<p>${escapeHtml(step)}</p>`).join("")}</section></div><div class="source-note">${sourceLink}<button type="button" class="expand-recipe">Full screen</button></div>`;
+  for(const [label,value] of [["Servings",recipe.yield],["Family note",recipe.notes]])if(value){const p=document.createElement("p");p.textContent=label+": "+value;ui.detail.querySelector(".source-note").before(p);}
   ui.dialog.showModal();history.replaceState(null,"",`#${recipe.slug}`);ui.detail.querySelector(".close").addEventListener("click",closeRecipe);ui.detail.querySelector(".expand-recipe").addEventListener("click",toggleRecipeSize);
 }
 function toggleRecipeSize(){const expanded=ui.dialog.classList.toggle("expanded");ui.detail.querySelector(".expand-recipe").textContent=expanded?"Exit full screen":"Full screen";ui.dialog.scrollTop=0}
@@ -77,40 +85,22 @@ ui.dark.addEventListener("change",event=>{const theme=event.currentTarget.checke
 document.addEventListener("click",event=>{const category=event.target.closest("[data-category]");const contributor=event.target.closest("[data-contributor]");const card=event.target.closest("[data-recipe]");if(category){state.category=state.category===category.dataset.category?"":category.dataset.category;render()}if(contributor){state.contributor=state.contributor===contributor.dataset.contributor?"":contributor.dataset.contributor;render()}if((category||contributor)&&mobileQuery.matches&&document.querySelector("#mobile-menu-dialog").open)document.querySelector("#mobile-menu-dialog").close();if(card)openRecipe(state.recipes.find(recipe=>recipe.slug===card.dataset.recipe))});
 const surprise=()=>openRecipe(state.recipes[Math.floor(Math.random()*state.recipes.length)]);
 document.querySelector("#surprise").addEventListener("click",surprise);
-document.querySelector("#add-recipe").addEventListener("click",()=>ui.addDialog.showModal());
+document.querySelector("#add-recipe").addEventListener("click",()=>location.assign(updatedCookbookURL()));
 document.querySelector("#close-add").addEventListener("click",()=>ui.addDialog.close());
 ui.addDialog.addEventListener("click",event=>{if(event.target===ui.addDialog)ui.addDialog.close()});
 document.querySelector("#close-dev").addEventListener("click",()=>ui.devDialog.close());ui.devDialog.addEventListener("click",event=>{if(event.target===ui.devDialog)ui.devDialog.close()});ui.devSearch.addEventListener("input",renderDevList);
 document.querySelector("#mobile-menu-button").addEventListener("click",()=>document.querySelector("#mobile-menu-dialog").showModal());document.querySelector("#close-mobile-menu").addEventListener("click",()=>document.querySelector("#mobile-menu-dialog").close());document.querySelector("#mobile-surprise").addEventListener("click",surprise);mobileQuery.addEventListener("change",syncMobileLayout);syncMobileLayout();
-{
-  const trigger=document.querySelector("#dev-trigger");const touchDevice=matchMedia("(pointer: coarse)").matches;let unlockTimer,taps=0,tapTimer;
-  const cancel=()=>{clearTimeout(unlockTimer);trigger.classList.remove("unlocking")};
-  if(touchDevice){trigger.addEventListener("click",event=>{event.preventDefault();taps+=1;clearTimeout(tapTimer);tapTimer=setTimeout(()=>taps=0,4000);if(taps>=7){taps=0;clearTimeout(tapTimer);openDevMenu()}})}
-  else{trigger.addEventListener("pointerdown",event=>{event.preventDefault();cancel();trigger.classList.add("unlocking");trigger.setPointerCapture?.(event.pointerId);unlockTimer=setTimeout(openDevMenu,10000)});["pointerup","pointercancel","pointerleave"].forEach(name=>trigger.addEventListener(name,cancel))}
-  trigger.addEventListener("contextmenu",event=>event.preventDefault());
-}
-document.querySelector("#recipe-form").addEventListener("submit",async event=>{
-  event.preventDefault();const values=Object.fromEntries(new FormData(event.currentTarget));
-  const form=event.currentTarget;const button=form.querySelector('button[type="submit"]');const status=document.querySelector("#form-status");
-  button.disabled=true;button.textContent="Sending…";status.textContent="Sending recipe…";
-  try{
-    const response=await fetch(recipeSubmissionEndpoint,{method:"POST",headers:{Accept:"application/json","Content-Type":"application/json"},body:JSON.stringify(values)});
-    const result=await response.json();
-    if(!response.ok)throw new Error(result.error||`Submission ${response.status}`);
-    form.reset();status.textContent="Submit when your recipe is ready.";button.disabled=false;button.textContent="Send recipe";ui.addDialog.close();showSubmissionToast("Recipe submitted for review. Thank you!");
-  }catch(error){
-    status.textContent=error.message||"The recipe could not be sent. Please try again.";button.disabled=false;button.textContent="Send recipe";console.error(error);
-  }
-});
+document.querySelector("#recipe-form").addEventListener("submit",event=>{event.preventDefault();location.assign(updatedCookbookURL());});
 ui.dialog.addEventListener("click",event=>{if(event.target===ui.dialog)closeRecipe()});
 document.addEventListener("keydown",event=>{if(event.key==="/"&&!/input|textarea|select/i.test(event.target.tagName)){event.preventDefault();ui.search.focus()}});
 
 async function init(){
-  setAppearance();
+  setAppearance();document.querySelector("#update-link").href=updatedCookbookURL();checkUpdatedCookbook();
   try{
-    const response=await fetch("data/recipes.json",{cache:"no-store"});if(!response.ok)throw new Error(`Catalog ${response.status}`);
+    let response=await fetch("data/live-recipes.json",{cache:"no-store"});if(!response.ok)response=await fetch("data/recipes.json",{cache:"no-store"});if(!response.ok)throw new Error(`Catalog ${response.status}`);
     const data=await response.json();state.recipes=data.recipes.map(recipe=>({...recipe,searchText:normalize([recipe.title,recipe.contributor,recipe.category,...recipe.ingredients,...recipe.directions].join(" "))}));
     document.querySelector("#collection-stats").textContent=`${state.recipes.length} recipes · ${data.contributors.length} contributors`;
+    if(data.synced_at){const date=new Date(data.synced_at);document.querySelector("#collection-stats").textContent+=` · Backup: ${date.toLocaleDateString()}`;}
     renderFilters();render();const slug=decodeURIComponent(location.hash.slice(1));if(slug)openRecipe(state.recipes.find(recipe=>recipe.slug===slug));
   }catch(error){ui.count.textContent="Unavailable";ui.grid.innerHTML=`<p class="load-error">The recipe catalog could not be loaded. Please refresh the page.</p>`;console.error(error)}
 }
